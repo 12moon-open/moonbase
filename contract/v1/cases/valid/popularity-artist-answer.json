@@ -1,0 +1,150 @@
+{
+  "description": "An artist read from both sources, side by side",
+  "schema": "popularity",
+  "input": {
+    "kind": "artist",
+    "sources": {
+      "lastfm": {
+        "state": "fresh",
+        "credit": {
+          "name": "Last.fm",
+          "url": "https://www.last.fm"
+        },
+        "retrieved_at": "2027-01-15T08:01:00Z"
+      },
+      "listenbrainz": {
+        "state": "fresh",
+        "credit": {
+          "name": "ListenBrainz",
+          "url": "https://listenbrainz.org",
+          "license": "CC0-1.0"
+        },
+        "retrieved_at": "2027-01-15T08:01:00Z"
+      }
+    },
+    "stats": {
+      "lastfm": {
+        "found": true,
+        "retrieved_at": "2027-01-15T08:01:00Z",
+        "name": "Nine Inch Nails",
+        "mbid": "b7ffd2af-418f-4be2-bdd1-22f8b48613da",
+        "url": "https://www.last.fm/music/Nine+Inch+Nails",
+        "listeners": 2900000,
+        "plays": 150000000
+      },
+      "listenbrainz": {
+        "found": true,
+        "retrieved_at": "2027-01-15T08:01:00Z",
+        "listeners": 289853,
+        "plays": 53916929
+      }
+    },
+    "tags": {
+      "lastfm": {
+        "found": true,
+        "retrieved_at": "2027-01-15T08:01:00Z",
+        "tags": [
+          "industrial",
+          "rock"
+        ]
+      },
+      "listenbrainz": {
+        "found": true,
+        "retrieved_at": "2027-01-15T08:01:00Z",
+        "tags": [
+          {
+            "name": "industrial rock",
+            "count": 9
+          },
+          {
+            "name": "electro-industrial",
+            "count": 6
+          }
+        ]
+      }
+    },
+    "top_tracks": {
+      "lastfm": {
+        "found": true,
+        "retrieved_at": "2027-01-15T08:01:00Z",
+        "items": [
+          {
+            "title": "Closer",
+            "url": "https://www.last.fm/music/Nine+Inch+Nails/_/Closer",
+            "listeners": 1200000,
+            "plays": 9000000
+          },
+          {
+            "title": "Hurt",
+            "url": "https://www.last.fm/music/Nine+Inch+Nails/_/Hurt",
+            "listeners": 1100000,
+            "plays": 8000000
+          }
+        ]
+      },
+      "listenbrainz": {
+        "found": true,
+        "retrieved_at": "2027-01-15T08:01:00Z",
+        "items": [
+          {
+            "title": "Closer",
+            "recording_mbid": "13dd61c7-ce73-4e97-9f0c-9f0e53144411",
+            "release_title": "The Downward Spiral",
+            "listeners": 129454,
+            "plays": 1380798
+          }
+        ]
+      }
+    },
+    "top_albums": {
+      "lastfm": {
+        "found": true,
+        "retrieved_at": "2027-01-15T08:01:00Z",
+        "items": [
+          {
+            "title": "The Downward Spiral",
+            "url": "https://www.last.fm/music/Nine+Inch+Nails/The+Downward+Spiral",
+            "plays": 30000000
+          }
+        ]
+      },
+      "listenbrainz": {
+        "found": true,
+        "retrieved_at": "2027-01-15T08:01:00Z",
+        "items": [
+          {
+            "title": "The Downward Spiral",
+            "release_group_mbid": "1f9b1eb2-0d74-3b3e-a3b4-2f0d3d0b0b21",
+            "type": "Album",
+            "date": "1994-03-08",
+            "listeners": 200000,
+            "plays": 4000000
+          }
+        ]
+      }
+    },
+    "similar": {
+      "lastfm": {
+        "found": true,
+        "retrieved_at": "2027-01-15T08:01:00Z",
+        "items": [
+          {
+            "name": "Marilyn Manson",
+            "match": 1
+          }
+        ]
+      },
+      "listenbrainz": {
+        "found": true,
+        "retrieved_at": "2027-01-15T08:01:00Z",
+        "items": [
+          {
+            "name": "Radiohead",
+            "mbid": "a74b1b7f-71a5-4011-9441-d0b5e4122711",
+            "score": 6913
+          }
+        ]
+      }
+    }
+  }
+}

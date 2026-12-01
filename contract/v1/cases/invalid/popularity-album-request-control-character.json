@@ -1,0 +1,12 @@
+{
+  "description": "No control character",
+  "schema": "popularity-album-request",
+  "input": {
+    "album": {
+      "title": "The Downward\u0000Spiral",
+      "artist": {
+        "name": "Nine Inch Nails"
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "description": "Nothing about a user",
+  "schema": "popularity-artist-request",
+  "input": {
+    "artist": {
+      "name": "Nine Inch Nails"
+    },
+    "username": "someone"
+  }
+}

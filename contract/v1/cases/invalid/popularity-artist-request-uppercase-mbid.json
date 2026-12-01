@@ -1,0 +1,10 @@
+{
+  "description": "MusicBrainz ids are lowercase",
+  "schema": "popularity-artist-request",
+  "input": {
+    "artist": {
+      "name": "Nine Inch Nails",
+      "mbid": "B7FFD2AF-418F-4BE2-BDD1-22F8B48613DA"
+    }
+  }
+}

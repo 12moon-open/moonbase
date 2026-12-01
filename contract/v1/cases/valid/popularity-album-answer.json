@@ -1,0 +1,90 @@
+{
+  "description": "An album read from both sources, side by side",
+  "schema": "popularity",
+  "input": {
+    "kind": "album",
+    "sources": {
+      "lastfm": {
+        "state": "fresh",
+        "credit": {
+          "name": "Last.fm",
+          "url": "https://www.last.fm"
+        },
+        "retrieved_at": "2027-01-15T08:01:00Z"
+      },
+      "listenbrainz": {
+        "state": "fresh",
+        "credit": {
+          "name": "ListenBrainz",
+          "url": "https://listenbrainz.org",
+          "license": "CC0-1.0"
+        },
+        "reasons": [
+          "no_mbid"
+        ],
+        "retrieved_at": "2027-01-15T08:01:00Z"
+      }
+    },
+    "album": {
+      "lastfm": {
+        "found": true,
+        "retrieved_at": "2027-01-15T08:01:00Z",
+        "title": "The Downward Spiral",
+        "artist": "Nine Inch Nails",
+        "url": "https://www.last.fm/music/Nine+Inch+Nails/The+Downward+Spiral",
+        "listeners": 900000,
+        "plays": 30000000,
+        "tags": []
+      },
+      "listenbrainz": {
+        "found": true,
+        "retrieved_at": "2027-01-15T08:01:00Z",
+        "listeners": 200000,
+        "plays": 4000000,
+        "by": "release_group"
+      }
+    },
+    "tracks": [
+      {
+        "lastfm": {
+          "found": true,
+          "retrieved_at": "2027-01-15T08:01:00Z",
+          "title": "Closer",
+          "url": "https://www.last.fm/music/Nine+Inch+Nails/_/Closer",
+          "listeners": 1200000,
+          "plays": 9000000
+        },
+        "listenbrainz": {
+          "found": true,
+          "retrieved_at": "2027-01-15T08:01:00Z",
+          "listeners": 141636,
+          "plays": 1511044
+        }
+      },
+      {
+        "lastfm": {
+          "found": true,
+          "retrieved_at": "2027-01-15T08:01:00Z",
+          "title": "Hurt",
+          "url": "https://www.last.fm/music/Nine+Inch+Nails/_/Hurt",
+          "listeners": 1100000,
+          "plays": 8000000
+        },
+        "listenbrainz": {
+          "found": false,
+          "retrieved_at": "2027-01-15T08:01:00Z"
+        }
+      },
+      {
+        "lastfm": {
+          "found": true,
+          "retrieved_at": "2027-01-15T08:01:00Z",
+          "title": "Mr. Self Destruct",
+          "artist": "Nine Inch Nails",
+          "listeners": 300000,
+          "plays": 1500000
+        }
+      }
+    ]
+  }
+}

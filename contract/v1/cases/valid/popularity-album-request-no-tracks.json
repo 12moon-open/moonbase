@@ -1,0 +1,12 @@
+{
+  "description": "An album alone",
+  "schema": "popularity-album-request",
+  "input": {
+    "album": {
+      "title": "Ágætis byrjun",
+      "artist": {
+        "name": "Sigur Rós"
+      }
+    }
+  }
+}

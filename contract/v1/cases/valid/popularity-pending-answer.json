@@ -1,0 +1,30 @@
+{
+  "description": "A first request: nothing kept yet, ask again later",
+  "schema": "popularity",
+  "input": {
+    "kind": "artist",
+    "retry_after_s": 60,
+    "sources": {
+      "lastfm": {
+        "state": "pending",
+        "credit": {
+          "name": "Last.fm",
+          "url": "https://www.last.fm"
+        }
+      },
+      "listenbrainz": {
+        "state": "pending",
+        "credit": {
+          "name": "ListenBrainz",
+          "url": "https://listenbrainz.org",
+          "license": "CC0-1.0"
+        }
+      }
+    },
+    "stats": {},
+    "tags": {},
+    "top_tracks": {},
+    "top_albums": {},
+    "similar": {}
+  }
+}

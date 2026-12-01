@@ -1,0 +1,9 @@
+{
+  "description": "A blank name",
+  "schema": "popularity-artist-request",
+  "input": {
+    "artist": {
+      "name": "   "
+    }
+  }
+}

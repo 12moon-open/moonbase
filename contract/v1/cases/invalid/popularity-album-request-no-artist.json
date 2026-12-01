@@ -1,0 +1,9 @@
+{
+  "description": "An album needs its artist",
+  "schema": "popularity-album-request",
+  "input": {
+    "album": {
+      "title": "The Downward Spiral"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://data.12moon.app/v1/schemas/popularity-artist-request.schema.json",
+  "title": "Popularity request: an artist",
+  "description": "Body of POST /v1/popularity/artist. A name and, when known, a MusicBrainz id. Nothing about a user, an installation or a listen.",
+  "type": "object",
+  "required": ["artist"],
+  "additionalProperties": false,
+  "properties": {
+    "artist": { "$ref": "#/$defs/artist" }
+  },
+  "$defs": {
+    "mbid": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
+    "name": { "description": "Not blank, no control character.", "type": "string", "minLength": 1, "maxLength": 300, "pattern": "^[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f][^\\u0000-\\u001f\\u007f]*$" },
+    "artist": {
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "mbid": { "description": "MusicBrainz artist id, lowercase. Needed for ListenBrainz.", "$ref": "#/$defs/mbid" }
+      }
+    }
+  }
+}

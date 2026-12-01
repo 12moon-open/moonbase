@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://data.12moon.app/v1/schemas/popularity.schema.json",
+  "title": "Popularity of an artist or an album",
+  "description": "Answer of POST /v1/popularity/artist and /v1/popularity/album. Last.fm and ListenBrainz side by side, each with the date it was read. Never add them up: their scales differ. Last.fm data is relayed under Last.fm's terms and is not part of the open dataset; ListenBrainz data is CC0. Codes only, no sentence.",
+  "type": "object",
+  "required": ["kind", "sources"],
+  "properties": {
+    "kind": { "description": "artist or album. Open list.", "type": "string", "minLength": 1 },
+    "retry_after_s": { "description": "Present when something is pending or being refreshed: ask again after this many seconds.", "type": "integer", "minimum": 1, "maximum": 86400 },
+    "sources": {
+      "type": "object",
+      "properties": {
+        "lastfm": { "$ref": "#/$defs/source" },
+        "listenbrainz": { "$ref": "#/$defs/source" }
+      }
+    },
+    "stats": { "description": "Artist: listeners and plays.", "$ref": "#/$defs/section" },
+    "tags": { "description": "Artist: tags, best first.", "$ref": "#/$defs/section" },
+    "top_tracks": { "description": "Artist: best-known tracks, best first.", "$ref": "#/$defs/section" },
+    "top_albums": { "description": "Artist: albums by popularity, best first.", "$ref": "#/$defs/section" },
+    "similar": { "description": "Artist: close artists, closest first.", "$ref": "#/$defs/section" },
+    "album": { "description": "Album: listeners, plays and, from Last.fm, tags.", "$ref": "#/$defs/section" },
+    "tracks": {
+      "description": "Album: one entry per requested track, in the same order.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/section" }
+    }
+  },
+  "$defs": {
+    "count": { "type": "integer", "minimum": 0 },
+    "mbid": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
+    "source": {
+      "type": "object",
+      "required": ["state", "credit"],
+      "properties": {
+        "state": { "description": "fresh (read within 30 days), stale (older, being read again, still served), pending (not read yet, queued), unavailable (cannot be read now). Open list: treat an unknown value as unavailable.", "type": "string", "minLength": 1 },
+        "reasons": {
+          "description": "Codes. no_key, no_token, no_mbid, busy, pro_required, invalid_key, key_suspended, refused, rate_limited, failing. Open list.",
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" }
+        },
+        "retrieved_at": { "description": "The oldest read among the parts shown.", "type": "string", "format": "date-time" },
+        "credit": {
+          "description": "To credit the source, with a link.",
+          "type": "object",
+          "required": ["name", "url"],
+          "properties": {
+            "name": { "type": "string", "minLength": 1 },
+            "url": { "type": "string", "pattern": "^https://" },
+            "license": { "type": "string" }
+          }
+        }
+      }
+    },
+    "section": {
+      "description": "One part per source. A missing part has not been read yet, or cannot be.",
+      "type": "object",
+      "properties": {
+        "lastfm": { "$ref": "#/$defs/part" },
+        "listenbrainz": { "$ref": "#/$defs/part" }
+      }
+    },
+    "part": {
+      "description": "found false: the source answered it does not know it. Plays are scrobbles for Last.fm and listens for ListenBrainz.",
+      "type": "object",
+      "required": ["found", "retrieved_at"],
+      "properties": {
+        "found": { "type": "boolean" },
+        "retrieved_at": { "type": "string", "format": "date-time" },
+        "name": { "type": "string" },
+        "title": { "type": "string" },
+        "artist": { "type": "string" },
+        "mbid": { "$ref": "#/$defs/mbid" },
+        "url": { "description": "Last.fm page.", "type": "string", "pattern": "^https://" },
+        "listeners": { "$ref": "#/$defs/count" },
+        "plays": { "$ref": "#/$defs/count" },
+        "by": { "description": "ListenBrainz album: release_group or release. Open list.", "type": "string" },
+        "tags": {
+          "description": "Last.fm: names. ListenBrainz: objects with a name and a vote count.",
+          "type": "array",
+          "items": {
+            "anyOf": [
+              { "type": "string" },
+              { "type": "object", "required": ["name"], "properties": { "name": { "type": "string" }, "count": { "$ref": "#/$defs/count" } } }
+            ]
+          }
+        },
+        "items": {
+          "description": "Lists: top tracks, top albums, similar artists.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": { "type": "string" },
+              "name": { "type": "string" },
+              "mbid": { "$ref": "#/$defs/mbid" },
+              "recording_mbid": { "$ref": "#/$defs/mbid" },
+              "release_mbid": { "$ref": "#/$defs/mbid" },
+              "release_group_mbid": { "$ref": "#/$defs/mbid" },
+              "release_title": { "type": "string" },
+              "type": { "type": "string" },
+              "date": { "type": "string", "pattern": "^[0-9]{4}(-[0-9]{2}){0,2}$" },
+              "url": { "type": "string", "pattern": "^https://" },
+              "listeners": { "$ref": "#/$defs/count" },
+              "plays": { "$ref": "#/$defs/count" },
+              "match": { "description": "Last.fm closeness, 0 to 1.", "type": "number", "minimum": 0, "maximum": 1 },
+              "score": { "description": "ListenBrainz closeness score.", "$ref": "#/$defs/count" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

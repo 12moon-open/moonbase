@@ -1,5 +1,15 @@
 # Contract changelog
 
+## 1.8.0 (2026-12-01)
+
+Additions only.
+
+- `POST /v1/popularity/artist` and `POST /v1/popularity/album`: the popularity of an artist, or of an album and up to 200 of its tracks, from Last.fm and ListenBrainz side by side. Schemas `popularity-artist-request`, `popularity-album-request` and `popularity` (the answer), with cases.
+- A request carries names and MusicBrainz ids only: no account, no listen, no play count, no installation id. ListenBrainz is asked by MusicBrainz id only.
+- The answer leaves at once with what is kept. Per source, `state` is `fresh`, `stale`, `pending` or `unavailable` (open list), with `reasons` codes and a `credit` with a link; `retry_after_s` says when to ask again. Each part carries `retrieved_at`; `found: false` means the source does not know it.
+- The two sources are never added up. Last.fm data is relayed under Last.fm's terms and is not part of the open dataset.
+- The manifest says `contract: "1.8.0"`.
+
 ## 1.7.0 (2026-11-10)
 
 Additions only.

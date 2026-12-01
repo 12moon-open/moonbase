@@ -1,0 +1,18 @@
+{
+  "description": "A user's play count never passes through the service",
+  "schema": "popularity-album-request",
+  "input": {
+    "album": {
+      "title": "The Downward Spiral",
+      "artist": {
+        "name": "Nine Inch Nails"
+      }
+    },
+    "tracks": [
+      {
+        "title": "Closer",
+        "playcount": 12
+      }
+    ]
+  }
+}

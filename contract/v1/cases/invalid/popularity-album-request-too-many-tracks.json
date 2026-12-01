@@ -1,0 +1,617 @@
+{
+  "description": "200 tracks at most",
+  "schema": "popularity-album-request",
+  "input": {
+    "album": {
+      "title": "Box",
+      "artist": {
+        "name": "Someone"
+      }
+    },
+    "tracks": [
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      },
+      {
+        "title": "t"
+      }
+    ]
+  }
+}

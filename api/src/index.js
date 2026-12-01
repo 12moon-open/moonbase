@@ -4,6 +4,7 @@ import {
 } from "./edits.js";
 import { EDIT_CSS, EDIT_HTML, EDIT_JS } from "./editpage.js";
 import { addMeasures, purgeMeasures, streamHealth, validateMeasures } from "./measures.js";
+import { MAX_BODY as POPULARITY_MAX_BODY, collectPopularity, popularity, recountPopularityQueue } from "./popularity.js";
 import {
   addStationProposal, addStationReport, claimStationProposals, decideStationProposal, decideStationReport,
   exportStations, hideStationsOf, listStationProposals, listStationReports, stationProposalStatus, validateStationAdd,
@@ -25,11 +26,11 @@ function reply(status, body, headers = {}) {
   return new Response(JSON.stringify(body), { status, headers: { ...JSON_HEADERS, ...headers } });
 }
 
-async function readBody(request) {
+async function readBody(request, max = MAX_BODY) {
   const declared = Number(request.headers.get("content-length") || 0);
-  if (declared > MAX_BODY) return null;
+  if (declared > max) return null;
   const bytes = new Uint8Array(await request.arrayBuffer());
-  return bytes.length > MAX_BODY ? null : bytes;
+  return bytes.length > max ? null : bytes;
 }
 
 async function signed(request, env, now) {
@@ -85,6 +86,16 @@ export async function handle(request, env, now = Math.floor(Date.now() / 1000)) 
     const limit = Math.min(Math.max(Number(url.searchParams.get("limit")) || 1000, 1), 1000);
     const stations = await exportStations(env.DB, Number(updated) || 0, id || "", limit);
     return reply(200, { stations, next: stations.length === limit ? stations.at(-1).cursor : null }, { "cache-control": "public, max-age=60" });
+  }
+
+  // Music popularity: Last.fm and ListenBrainz side by side. Never cached by the CDN, never exported.
+  const reading = path.match(/^\/v1\/popularity\/(artist|album)$/);
+  if (reading) {
+    if (request.method !== "POST") return reply(405, { error: "method_not_allowed" }, { allow: "POST" });
+    const bytes = await readBody(request, POPULARITY_MAX_BODY);
+    if (!bytes) return reply(413, { error: "body_too_large" });
+    const result = await popularity(reading[1], parseJson(bytes), env, now, request.headers.get("cf-connecting-ip") || "");
+    return reply(result.status, result.body, result.headers);
   }
 
   if (path.startsWith("/v1/admin/")) return admin(request, env, url, path, now);
@@ -298,6 +309,11 @@ export default {
     if (env.READ_ONLY === "true") return;
     const now = Math.floor(Date.now() / 1000);
     ctx.waitUntil(verifyPending(env.DB, { now }));
-    if (event.cron === "17 3 * * *") ctx.waitUntil(purgeMeasures(env.DB, now));
+    if (event.cron === "17 3 * * *") {
+      ctx.waitUntil(purgeMeasures(env.DB, now));
+      ctx.waitUntil(recountPopularityQueue(env.DB));
+    } else {
+      ctx.waitUntil(collectPopularity(env, now));
+    }
   },
 };

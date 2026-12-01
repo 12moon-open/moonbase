@@ -7,6 +7,12 @@ routes = [{ pattern = "api.12moon.app", custom_domain = true }]
 
 [vars]
 READ_ONLY = "false"
+# Popularity relay (docs/popularity.md). Secrets LASTFM_API_KEY and LISTENBRAINZ_TOKEN are set with wrangler, never here.
+LASTFM_CALLS_PER_MINUTE = "20"
+LISTENBRAINZ_CALLS_PER_MINUTE = "10"
+POPULARITY_REQUESTS_PER_HOUR = "1000"
+POPULARITY_QUEUED_PER_HOUR = "3000"
+POPULARITY_QUEUE_MAX = "200000"
 
 [[d1_databases]]
 binding = "DB"

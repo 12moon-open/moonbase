@@ -1,0 +1,9 @@
+{
+  "description": "An artist known by name only: Last.fm only",
+  "schema": "popularity-artist-request",
+  "input": {
+    "artist": {
+      "name": "Sigur Rós"
+    }
+  }
+}

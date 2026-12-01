@@ -1,0 +1,29 @@
+{
+  "description": "An album with its tracks, some without MusicBrainz id, one by a guest artist",
+  "schema": "popularity-album-request",
+  "input": {
+    "album": {
+      "title": "The Downward Spiral",
+      "artist": {
+        "name": "Nine Inch Nails",
+        "mbid": "b7ffd2af-418f-4be2-bdd1-22f8b48613da"
+      },
+      "release_group_mbid": "1f9b1eb2-0d74-3b3e-a3b4-2f0d3d0b0b21"
+    },
+    "tracks": [
+      {
+        "title": "Closer",
+        "recording_mbid": "13dd61c7-ce73-4e97-9f0c-9f0e53144411"
+      },
+      {
+        "title": "Hurt"
+      },
+      {
+        "title": "Mr. Self Destruct",
+        "artist": {
+          "name": "Nine Inch Nails"
+        }
+      }
+    ]
+  }
+}
