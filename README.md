@@ -46,6 +46,7 @@ If a correction belongs in Radio Browser, Wikidata or MusicBrainz, it should go 
 
 - [Radio Browser](https://www.radio-browser.info/), a community directory whose data is dedicated to the public domain.
 - [Wikidata](https://www.wikidata.org/), CC0.
+- [ListenBrainz](https://listenbrainz.org/) (CC0) and [Last.fm](https://www.last.fm/), relayed for music popularity and never published: see [popularity](docs/popularity.md).
 
 ## Licences
 

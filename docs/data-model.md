@@ -158,3 +158,15 @@ Clients follow redirects until they reach a live id. Chains are collapsed at bui
 | `radioarg` | Facts only (name, country, town, stream, the station's own site), each stream checked to play. See [sources/radioarg](sources/radioarg.md) |
 
 A test rejects any other value. Adding a source requires a documented licence check.
+
+## Relayed sources: music popularity
+
+Not part of the published dataset. The API relays them on request, through [`/v1/popularity`](popularity.md), and keeps the answers in private D1 tables.
+
+| Source | Licence | Use |
+|---|---|---|
+| ListenBrainz | CC0 | Listeners and listens of artists, release groups, releases and recordings; artist tags, top recordings, top release groups, similar artists. Asked by MusicBrainz id. Kept in `listenbrainz_entries`. Could be published one day, by a decision of the maintainer |
+| Last.fm | Last.fm API terms | Listeners, scrobbles, tags, charts and similar artists. Relayed with a credit and a link, never published, never written to a dataset file. No text (biography, wiki) is read. Kept in `lastfm_entries` |
+
+The two are never added up.
+
