@@ -166,7 +166,8 @@ Not part of the published dataset. The API relays them on request, through [`/v1
 | Source | Licence | Use |
 |---|---|---|
 | ListenBrainz | CC0 | Listeners and listens of artists, release groups, releases and recordings; artist tags, top recordings, top release groups, similar artists. Asked by MusicBrainz id. Kept in `listenbrainz_entries`. Could be published one day, by a decision of the maintainer |
-| Last.fm | Last.fm API terms | Listeners, scrobbles, tags, charts and similar artists. Relayed with a credit and a link, never published, never written to a dataset file. No text (biography, wiki) is read. Kept in `lastfm_entries` |
+| Last.fm | Last.fm API terms | Listeners, scrobbles, tags, charts and similar artists. Relayed with a credit and a link, never published, never written to a dataset file. Kept in `lastfm_entries` |
+| Last.fm texts | CC BY-SA (user-contributed), under Last.fm API terms | Artist biographies and album wikis, read in the language asked, only when a request names one. Relayed as Last.fm gives them, with its credit, a link to the page and the licence; never published, never written to a dataset file. Kept in `lastfm_entries` |
 
 The two are never added up.
 

@@ -17,6 +17,7 @@ Lire selon le sujet : [modèle de données](docs/data-model.md), [contrat](contr
 - **Sources autorisées uniquement**, listées dans [le modèle de données](docs/data-model.md). Une nouvelle source demande une vérification écrite de sa licence, validée par le mainteneur. Ne jamais importer des données d'un service dont les conditions ne permettent pas la republication.
 - Peuvent être publiées : les métadonnées factuelles (titres, crédits, dates, identifiants, liens, stations).
 - Jamais : données personnelles, audio, pochettes, images, paroles, critiques, biographies.
+- Seule exception, hors du jeu publié : le relais de popularité peut lire et garder dans ses tables privées les textes de Last.fm (biographies d'artistes, wikis d'albums, écrits par ses utilisateurs sous CC BY-SA), pour les servir à la demande avec le crédit et le lien de Last.fm. Ils ne sont jamais publiés ni écrits dans un fichier du jeu de données.
 - Aucun versement en masse sans validation juridique.
 - Chaque fiche se rattache à un identifiant externe quand il existe. Sinon elle reçoit un identifiant 12moon, jamais réutilisé. Une fusion laisse une redirection.
 
