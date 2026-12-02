@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://data.12moon.app/v1/schemas/popularity.schema.json",
   "title": "Popularity of an artist or an album",
-  "description": "Answer of POST /v1/popularity/artist and /v1/popularity/album. Last.fm and ListenBrainz side by side, each with the date it was read. Never add them up: their scales differ. Last.fm data is relayed under Last.fm's terms and is not part of the open dataset; ListenBrainz data is CC0. Codes only, no sentence.",
+  "description": "Answer of POST /v1/popularity/artist and /v1/popularity/album. Last.fm and ListenBrainz side by side, each with the date it was read. Never add them up: their scales differ. Last.fm data is relayed under Last.fm's terms and is not part of the open dataset; ListenBrainz data is CC0. Codes only, no sentence of 12moon's own: Last.fm's texts (section text) are relayed as Last.fm gives them, written by its users under CC BY-SA.",
   "type": "object",
   "required": ["kind", "sources"],
   "properties": {
@@ -21,6 +21,7 @@
     "top_albums": { "description": "Artist: albums by popularity, best first.", "$ref": "#/$defs/section" },
     "similar": { "description": "Artist: close artists, closest first.", "$ref": "#/$defs/section" },
     "album": { "description": "Album: listeners, plays and, from Last.fm, tags.", "$ref": "#/$defs/section" },
+    "text": { "description": "Artist or album, when the request named a language: Last.fm's biography or wiki, in a part with lang, summary, content, published, url and license. Last.fm only.", "$ref": "#/$defs/section" },
     "tracks": {
       "description": "Album: one entry per requested track, in the same order.",
       "type": "array",
@@ -76,6 +77,11 @@
         "listeners": { "$ref": "#/$defs/count" },
         "plays": { "$ref": "#/$defs/count" },
         "by": { "description": "ListenBrainz album: release_group or release. Open list.", "type": "string" },
+        "lang": { "description": "Text: the language asked. Last.fm may answer in English when it has no text in it.", "type": "string", "pattern": "^[a-z]{2}$" },
+        "summary": { "description": "Text: Last.fm's summary, as Last.fm gives it (HTML, with its link to the page).", "type": "string" },
+        "content": { "description": "Text: Last.fm's full text, as Last.fm gives it (HTML, with its licence notice). Missing when Last.fm has none in the language asked.", "type": "string" },
+        "published": { "description": "Text: the date Last.fm gives, as it gives it.", "type": "string" },
+        "license": { "description": "Text: CC-BY-SA, the licence of the texts written by Last.fm users. Credit Last.fm and link to url.", "type": "string" },
         "tags": {
           "description": "Last.fm: names. ListenBrainz: objects with a name and a vote count.",
           "type": "array",

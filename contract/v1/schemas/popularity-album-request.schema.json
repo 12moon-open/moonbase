@@ -58,6 +58,11 @@
           }
         }
       }
+    },
+    "lang": {
+      "description": "ISO 639-1 code, lowercase. Asks Last.fm's text (album wiki) in this language; without it, no text is read.",
+      "type": "string",
+      "pattern": "^[a-z]{2}$"
     }
   },
   "$defs": {

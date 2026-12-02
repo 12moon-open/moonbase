@@ -9,6 +9,7 @@ import {
 // The answer leaves at once with what is kept; what is missing or older than REFRESH_AGE is
 // queued and read by the scheduled run of every minute, at a pace set per source.
 // Last.fm and ListenBrainz stay side by side, never added up: their scales differ.
+// A request naming a language also gets Last.fm's text (artist biography, album wiki) in it.
 
 export const REFRESH_AGE = 30 * 86400;
 export const MAX_TRACKS = 200;
@@ -35,6 +36,7 @@ const GIVE_UP_ATTEMPTS = 6;
 const LISTENBRAINZ_ENTRIES_PER_CALL = 10; // Rough, for the retry estimate: lots of up to 100 ids, or one artist.
 const MBID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const CONTROL = /[\u0000-\u001f\u007f]/;
+const LANG = /^[a-z]{2}$/;
 
 export function setting(env, name) {
   const value = Number(env?.[name]);
@@ -55,6 +57,7 @@ function fields(object, allowed, path) {
 
 const goodName = (v) => typeof v === "string" && v.trim().length >= 1 && v.length <= MAX_NAME && !CONTROL.test(v);
 const goodMbid = (v) => v === undefined || (typeof v === "string" && MBID.test(v));
+const badLang = (body) => (body.lang === undefined || (typeof body.lang === "string" && LANG.test(body.lang)) ? null : { error: "invalid_field", field: "lang" });
 
 function checkArtist(artist, path) {
   const wrong = fields(artist, ["name", "mbid"], path);
@@ -66,12 +69,12 @@ function checkArtist(artist, path) {
 
 /** Mirrors contract/v1/schemas/popularity-artist-request.schema.json. Null when valid. */
 export function validateArtistRequest(body) {
-  return fields(body, ["artist"], "") || checkArtist(body.artist, "artist");
+  return fields(body, ["artist", "lang"], "") || checkArtist(body.artist, "artist") || badLang(body);
 }
 
 /** Mirrors contract/v1/schemas/popularity-album-request.schema.json. Null when valid. */
 export function validateAlbumRequest(body) {
-  const wrong = fields(body, ["album", "tracks"], "") || fields(body.album, ["title", "artist", "release_group_mbid", "release_mbid"], "album");
+  const wrong = fields(body, ["album", "tracks", "lang"], "") || badLang(body) || fields(body.album, ["title", "artist", "release_group_mbid", "release_mbid"], "album");
   if (wrong) return wrong;
   if (!goodName(body.album.title)) return { error: "invalid_field", field: "album.title" };
   const artist = checkArtist(body.album.artist, "album.artist");
@@ -125,6 +128,7 @@ function artistPlan(body, env) {
       top_tracks: [slot("lastfm", `artist.top_tracks|${ak}`, artist, 0), lb("artist.top_recordings")],
       top_albums: [slot("lastfm", `artist.top_albums|${ak}`, artist, 0), lb("artist.top_release_groups")],
       similar: [slot("lastfm", `artist.similar|${ak}`, artist, 0), lb("artist.similar")],
+      ...(body.lang ? { text: [slot("lastfm", `artist.text|${ak}|${body.lang}`, { ...artist, lang: body.lang }, 1)] } : {}),
     },
     lists: {},
   };
@@ -154,6 +158,9 @@ function albumPlan(body) {
     kind: "album",
     sections: {
       album: [slot("lastfm", `album.info|${fold(artist.name)}|${fold(album.title)}`, albumRequest, 1), albumLb],
+      ...(body.lang
+        ? { text: [slot("lastfm", `album.text|${fold(artist.name)}|${fold(album.title)}|${body.lang}`, { ...albumRequest, lang: body.lang }, 1)] }
+        : {}),
     },
     lists: { tracks },
     // The artist's chart gives the audience of most of its tracks in one call: read first, not shown.

@@ -1,0 +1,11 @@
+{
+  "description": "An artist with its MusicBrainz id, and Last.fm's biography asked in French",
+  "schema": "popularity-artist-request",
+  "input": {
+    "artist": {
+      "name": "Nine Inch Nails",
+      "mbid": "b7ffd2af-418f-4be2-bdd1-22f8b48613da"
+    },
+    "lang": "fr"
+  }
+}

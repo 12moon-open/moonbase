@@ -1,5 +1,6 @@
 // Reads from the Last.fm API for the popularity relay. Only public reading methods, with the
-// service's own key (secret LASTFM_API_KEY). Texts (biographies, wikis) are never kept.
+// service's own key (secret LASTFM_API_KEY). Texts (biographies, wikis) are read only when a request
+// names a language, kept as Last.fm gives them (user-contributed, CC BY-SA), and never published.
 // The key goes in the URL, as Last.fm requires: URLs are never logged nor returned.
 
 export const ENDPOINT = "https://ws.audioscrobbler.com/2.0/";
@@ -34,10 +35,22 @@ const text = (v) => (typeof v === "string" && v.trim() ? v.trim().slice(0, 500) 
 const mbid = (v) => (typeof v === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(v.toLowerCase()) ? v.toLowerCase() : null);
 // A list may come as an array, a single object, or an empty string.
 const list = (v) => (Array.isArray(v) ? v : v && typeof v === "object" ? [v] : []);
+// A text as Last.fm gives it, HTML and licence notice included; bounded, never rewritten.
+export const MAX_TEXT = 40000;
+const longText = (v) => (typeof v === "string" && v.trim() ? v.trim().slice(0, MAX_TEXT) : null);
+export const TEXT_LICENSE = "CC-BY-SA";
 const lastfmUrl = (v) => (typeof v === "string" && /^https:\/\/www\.last\.fm\//.test(v) ? v.slice(0, 500) : null);
 
 function clean(object) {
   return Object.fromEntries(Object.entries(object).filter(([, v]) => v !== null && v !== undefined));
+}
+
+/** The text part of an artist.getInfo (bio) or album.getInfo (wiki) answer, in the language asked. */
+function textValue(node, url, lang) {
+  return clean({
+    lang, url: lastfmUrl(url), summary: longText(node?.summary), content: longText(node?.content),
+    published: text(node?.published), license: TEXT_LICENSE,
+  });
 }
 
 const tags = (node) => list(node?.tag).map((t) => text(t?.name)).filter(Boolean).slice(0, TAGS);
@@ -79,6 +92,11 @@ const PARSERS = {
       }),
     };
   },
+  "artist.text": (json, request) => {
+    const a = json.artist;
+    if (!a || typeof a !== "object") return null;
+    return { identity: { name: a.name, mbid: a.mbid }, value: textValue(a.bio, a.url, request.lang) };
+  },
   "artist.top_tracks": (json) => {
     const top = json.toptracks;
     if (!top || typeof top !== "object") return null;
@@ -119,6 +137,11 @@ const PARSERS = {
       }),
     };
   },
+  "album.text": (json, request) => {
+    const a = json.album;
+    if (!a || typeof a !== "object") return null;
+    return { identity: { name: a.artist }, value: textValue(a.wiki, a.url, request.lang) };
+  },
   "track.info": (json) => {
     const t = json.track;
     if (!t || typeof t !== "object" || number(t.listeners) === null) return null;
@@ -131,6 +154,7 @@ const PARSERS = {
 
 const ARTIST_METHODS = {
   "artist.info": ["artist.getInfo", {}],
+  "artist.text": ["artist.getInfo", {}],
   "artist.top_tracks": ["artist.getTopTracks", { limit: String(TOP_TRACKS) }],
   "artist.top_albums": ["artist.getTopAlbums", { limit: String(TOP_ALBUMS) }],
   "artist.similar": ["artist.getSimilar", { limit: String(SIMILAR) }],
@@ -149,10 +173,14 @@ function isArtist(identity, request) {
  * answer must be the one asked for: a lookup by name may land on a namesake.
  */
 export async function readLastfm(kind, request, call) {
-  const parse = PARSERS[kind];
-  if (!parse) return { status: "not_found" };
+  const parser = PARSERS[kind];
+  if (!parser) return { status: "not_found" };
+  const parse = (json) => parser(json, request);
+  // Texts are read in the language asked; Last.fm may answer in English when it has none in it.
+  const lang = request.lang ? { lang: request.lang } : {};
   if (ARTIST_METHODS[kind]) {
-    const [method, extra] = ARTIST_METHODS[kind];
+    const [method, base] = ARTIST_METHODS[kind];
+    const extra = { ...base, ...lang };
     if (request.mbid) {
       const byId = await call({ method, mbid: request.mbid, ...extra });
       if (byId.status === "ok") {
@@ -167,9 +195,9 @@ export async function readLastfm(kind, request, call) {
     const parsed = parse(byName.json);
     return parsed && isArtist(parsed.identity, request) ? { status: "ok", value: parsed.value } : { status: "not_found" };
   }
-  if (kind === "album.info") {
+  if (kind === "album.info" || kind === "album.text") {
     if (request.release_mbid) {
-      const byId = await call({ method: "album.getInfo", mbid: request.release_mbid });
+      const byId = await call({ method: "album.getInfo", mbid: request.release_mbid, ...lang });
       if (byId.status === "ok") {
         const parsed = parse(byId.json);
         if (parsed && sameName(parsed.identity.name, request.artist)) return { status: "ok", value: parsed.value };
@@ -178,7 +206,7 @@ export async function readLastfm(kind, request, call) {
       }
     }
     // Autocorrection may fix the spelling of the title; the artist must still match.
-    const answer = await call({ method: "album.getInfo", artist: request.artist, album: request.title, autocorrect: "1" });
+    const answer = await call({ method: "album.getInfo", artist: request.artist, album: request.title, autocorrect: "1", ...lang });
     if (answer.status !== "ok") return answer;
     const parsed = parse(answer.json);
     return parsed && sameName(parsed.identity.name, request.artist) ? { status: "ok", value: parsed.value } : { status: "not_found" };

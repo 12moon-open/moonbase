@@ -44,7 +44,9 @@ const LASTFM = {
   "artist.getInfo": (p) => json({ artist: {
     name: "Nine Inch Nails", mbid: NIN, url: "https://www.last.fm/music/Nine+Inch+Nails",
     stats: { listeners: "2900000", playcount: "150000000" }, tags: { tag: [{ name: "industrial" }, { name: "rock" }] },
-    bio: { summary: "A biography that must never be kept", content: "A biography that must never be kept" },
+    bio: p.get("lang")
+      ? { published: "01 Jan 2010, 00:00", summary: `Bio ${p.get("lang")} <a href="https://www.last.fm/music/Nine+Inch+Nails">Read more on Last.fm</a>`, content: `Bio ${p.get("lang")} in full.\n\nUser-contributed text is available under the Creative Commons By-SA License; additional terms may apply.` }
+      : { summary: "A biography that must never be kept", content: "A biography that must never be kept" },
   } }),
   "artist.getTopTracks": () => json({ toptracks: { "@attr": { artist: "Nine Inch Nails" }, track: [
     { name: "Closer", url: "https://www.last.fm/music/Nine+Inch+Nails/_/Closer", listeners: "1200000", playcount: "9000000" },
@@ -55,9 +57,10 @@ const LASTFM = {
     { name: "(null)", playcount: "5" },
   ] } }),
   "artist.getSimilar": () => json({ similarartists: { "@attr": { artist: "Nine Inch Nails" }, artist: [{ name: "Marilyn Manson", match: "1", mbid: "" }] } }),
-  "album.getInfo": () => json({ album: {
+  "album.getInfo": (p) => json({ album: {
     name: "The Downward Spiral", artist: "Nine Inch Nails", url: "https://www.last.fm/music/Nine+Inch+Nails/The+Downward+Spiral",
-    listeners: "900000", playcount: "30000000", tags: "", wiki: { content: "A wiki that must never be kept" },
+    listeners: "900000", playcount: "30000000", tags: "",
+    wiki: p.get("lang") ? { summary: `Wiki ${p.get("lang")}`, content: `Wiki ${p.get("lang")} in full.` } : { content: "A wiki that must never be kept" },
   } }),
   "track.getInfo": (p) => json({ track: { name: p.get("track"), artist: { name: "Nine Inch Nails" }, listeners: "300000", playcount: "1500000" } }),
 };
@@ -143,7 +146,7 @@ test("a first artist request answers at once, pending, and the scheduled run fil
   assert.equal(second.similar.lastfm.items[0].name, "Marilyn Manson");
   assert.equal(second.similar.listenbrainz.items[0].name, "Radiohead");
   assert.equal(second.stats.lastfm.retrieved_at, "2027-01-15T08:00:00Z");
-  // Never added up, never a text.
+  // Never added up; without a language, never a text.
   assert.ok(!JSON.stringify(second).includes("biography"));
   assert.ok(!dump().includes("biography"));
   // One call per Last.fm method: asked by MusicBrainz id, answered about the same artist.
@@ -425,5 +428,73 @@ test("the private tables are read by the popularity module only, and no export r
   for (const path of ["/v1/links/release-matches", "/v1/contributions/stations", "/v1/edits", "/v1/measures/streams"]) {
     const text = await (await handle(new Request(`https://api.12moon.app${path}`), env, NOW)).text();
     assert.ok(!/last\.fm|listeners|Nine Inch Nails/i.test(text), path);
+  }
+});
+
+test("an artist asked with a language gets Last.fm's biography in it, as given, kept privately", async () => {
+  const body = { ...artistBody, lang: "fr" };
+  const first = await ask("artist", body);
+  assert.equal(first.status, 200);
+  // Pending, as every other section: present, empty.
+  assert.deepEqual(first.body.text, {});
+  const svc = services();
+  await collect(svc);
+  const infos = svc.calls.filter((c) => c.url.searchParams.get("method") === "artist.getInfo");
+  // One read for the counts, without a language, and one for the text, in French.
+  assert.deepEqual(infos.map((c) => c.url.searchParams.get("lang")).sort(), ["fr", null]);
+  const answer = (await ask("artist", body)).body;
+  const text = answer.text.lastfm;
+  assert.equal(text.found, true);
+  assert.equal(text.lang, "fr");
+  assert.equal(text.license, "CC-BY-SA");
+  assert.equal(text.url, "https://www.last.fm/music/Nine+Inch+Nails");
+  assert.equal(text.published, "01 Jan 2010, 00:00");
+  assert.match(text.summary, /^Bio fr <a href=/);
+  assert.match(text.content, /^Bio fr in full\.\n\nUser-contributed text is available under the Creative Commons By-SA License/);
+  assert.equal(answer.stats.lastfm.listeners, 2900000);
+  assert.equal(answer.sources.lastfm.state, "fresh");
+  // Another language is another read; an answer without a language has no text.
+  assert.equal((await ask("artist", { ...artistBody, lang: "de" })).body.text.lastfm, undefined);
+  assert.equal((await ask("artist", artistBody)).body.text, undefined);
+  // Kept in the private store only: no export route serves it.
+  assert.ok(dump().includes("Bio fr in full"));
+  for (const path of ["/v1/links/release-matches", "/v1/contributions/stations", "/v1/edits", "/v1/measures/streams"]) {
+    const served = await (await handle(new Request(`https://api.12moon.app${path}`), env, NOW)).text();
+    assert.ok(!/Bio fr|Creative Commons/i.test(served), path);
+  }
+});
+
+test("an album asked with a language gets its Last.fm wiki; an old text stays served while Last.fm fails", async () => {
+  const body = { ...albumBody, lang: "fr" };
+  await ask("album", body);
+  await collect(services());
+  const text = (await ask("album", body)).body.text.lastfm;
+  assert.equal(text.content, "Wiki fr in full.");
+  assert.equal(text.summary, "Wiki fr");
+  assert.equal(text.url, "https://www.last.fm/music/Nine+Inch+Nails/The+Downward+Spiral");
+  const later = NOW + REFRESH_AGE + 60;
+  const stale = (await ask("album", body, { now: later })).body;
+  assert.equal(stale.sources.lastfm.state, "stale");
+  assert.equal(stale.text.lastfm.content, "Wiki fr in full.");
+  await collect(services(() => json({}, 500)), later);
+  assert.equal((await ask("album", body, { now: later })).body.text.lastfm.content, "Wiki fr in full.");
+});
+
+test("an artist without a biography in the language asked: found, with no text", async () => {
+  const body = { ...artistBody, lang: "fr" };
+  await ask("artist", body);
+  await collect(services((url) => (url.searchParams.get("lang") ? json({ artist: { name: "Nine Inch Nails", mbid: NIN, url: "https://www.last.fm/music/Nine+Inch+Nails", bio: { summary: "", content: "" } } }) : null)));
+  const text = (await ask("artist", body)).body.text.lastfm;
+  assert.equal(text.found, true);
+  assert.equal(text.content, undefined);
+  assert.equal(text.summary, undefined);
+});
+
+test("a language is two lowercase letters", () => {
+  assert.equal(validateArtistRequest({ ...artistBody, lang: "fr" }), null);
+  assert.equal(validateAlbumRequest({ ...albumBody, lang: "en" }), null);
+  for (const lang of ["FR", "fra", "f", "fr-FR", 3, null, ""]) {
+    assert.deepEqual(validateArtistRequest({ ...artistBody, lang }), { error: "invalid_field", field: "lang" }, String(lang));
+    assert.deepEqual(validateAlbumRequest({ ...albumBody, lang }), { error: "invalid_field", field: "lang" }, String(lang));
   }
 });

@@ -1,0 +1,10 @@
+{
+  "description": "A language is two lowercase letters, without a region",
+  "schema": "popularity-artist-request",
+  "input": {
+    "artist": {
+      "name": "Nine Inch Nails"
+    },
+    "lang": "fr-FR"
+  }
+}

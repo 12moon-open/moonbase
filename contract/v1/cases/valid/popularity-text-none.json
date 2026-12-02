@@ -1,0 +1,26 @@
+{
+  "description": "An artist asked with a language Last.fm has no biography in: the text part is found, without text",
+  "schema": "popularity",
+  "input": {
+    "kind": "artist",
+    "sources": {
+      "lastfm": {
+        "state": "fresh",
+        "credit": {
+          "name": "Last.fm",
+          "url": "https://www.last.fm"
+        },
+        "retrieved_at": "2027-01-15T08:01:00Z"
+      }
+    },
+    "text": {
+      "lastfm": {
+        "found": true,
+        "retrieved_at": "2027-01-15T08:01:00Z",
+        "lang": "de",
+        "url": "https://www.last.fm/music/Nine+Inch+Nails",
+        "license": "CC-BY-SA"
+      }
+    }
+  }
+}

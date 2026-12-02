@@ -1,0 +1,41 @@
+{
+  "description": "An album asked with a language: Last.fm's wiki as Last.fm gives it, with its licence and page",
+  "schema": "popularity",
+  "input": {
+    "kind": "album",
+    "sources": {
+      "lastfm": {
+        "state": "fresh",
+        "credit": {
+          "name": "Last.fm",
+          "url": "https://www.last.fm"
+        },
+        "retrieved_at": "2027-01-15T08:01:00Z"
+      }
+    },
+    "album": {
+      "lastfm": {
+        "found": true,
+        "retrieved_at": "2027-01-15T08:01:00Z",
+        "title": "The Downward Spiral",
+        "artist": "Nine Inch Nails",
+        "url": "https://www.last.fm/music/Nine+Inch+Nails/The+Downward+Spiral",
+        "listeners": 900000,
+        "plays": 30000000,
+        "tags": ["industrial"]
+      }
+    },
+    "text": {
+      "lastfm": {
+        "found": true,
+        "retrieved_at": "2027-01-15T08:01:00Z",
+        "lang": "fr",
+        "url": "https://www.last.fm/music/Nine+Inch+Nails/The+Downward+Spiral",
+        "summary": "The Downward Spiral est le deuxième album. <a href=\"https://www.last.fm/music/Nine+Inch+Nails/The+Downward+Spiral\">Read more on Last.fm</a>.",
+        "content": "The Downward Spiral est le deuxième album.\n\nIl sort en 1994.\n\nUser-contributed text is available under the Creative Commons By-SA License; additional terms may apply.",
+        "published": "05 Jan 2010, 10:00",
+        "license": "CC-BY-SA"
+      }
+    }
+  }
+}

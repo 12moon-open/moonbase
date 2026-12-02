@@ -1,5 +1,14 @@
 # Contract changelog
 
+## 1.9.0 (2026-12-02)
+
+Additions only.
+
+- A popularity request may carry `lang`, an ISO 639-1 code (`fr`). The answer then has a `text` section with Last.fm's part: the artist's biography or the album's wiki in that language, as Last.fm gives it (`summary` and `content` in HTML, with its link and licence notice), with `lang`, `url`, `published` and `license: "CC-BY-SA"`. Without `content`, Last.fm has no text in that language. Last.fm may answer in English when it has none in the language asked.
+- Without `lang`, nothing changes: no text is read nor served.
+- The texts are written by Last.fm users under CC BY-SA and relayed under Last.fm's terms: credit Last.fm with a link to `url`, and name the licence. They are kept with the other Last.fm data (30 days before a new read, never erased for being old) and are not part of the open dataset.
+- The manifest says `contract: "1.9.0"`.
+
 ## 1.8.0 (2026-12-01)
 
 Additions only.

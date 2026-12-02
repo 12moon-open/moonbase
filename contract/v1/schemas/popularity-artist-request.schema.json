@@ -7,7 +7,8 @@
   "required": ["artist"],
   "additionalProperties": false,
   "properties": {
-    "artist": { "$ref": "#/$defs/artist" }
+    "artist": { "$ref": "#/$defs/artist" },
+    "lang": { "description": "ISO 639-1 code, lowercase. Asks Last.fm's text (artist biography) in this language; without it, no text is read.", "type": "string", "pattern": "^[a-z]{2}$" }
   },
   "$defs": {
     "mbid": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },

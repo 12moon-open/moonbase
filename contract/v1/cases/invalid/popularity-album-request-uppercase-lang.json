@@ -1,0 +1,13 @@
+{
+  "description": "A language is two lowercase letters",
+  "schema": "popularity-album-request",
+  "input": {
+    "album": {
+      "title": "The Downward Spiral",
+      "artist": {
+        "name": "Nine Inch Nails"
+      }
+    },
+    "lang": "FR"
+  }
+}

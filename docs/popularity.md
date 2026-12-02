@@ -1,6 +1,6 @@
 # Music popularity
 
-Contract 1.8. How well known an artist, an album or a track is, from [Last.fm](https://www.last.fm) and [ListenBrainz](https://listenbrainz.org), side by side. Clients ask `api.12moon.app`, which asks both services with one key and one token kept as secrets of the Worker, and keeps the answers for everyone.
+Contract 1.9. How well known an artist, an album or a track is, from [Last.fm](https://www.last.fm) and [ListenBrainz](https://listenbrainz.org), side by side. Clients ask `api.12moon.app`, which asks both services with one key and one token kept as secrets of the Worker, and keeps the answers for everyone.
 
 Schemas: [`popularity-artist-request`](../contract/v1/schemas/popularity-artist-request.schema.json), [`popularity-album-request`](../contract/v1/schemas/popularity-album-request.schema.json), [`popularity`](../contract/v1/schemas/popularity.schema.json). Code: [`api/src/popularity.js`](../api/src/popularity.js), [`lastfm.js`](../api/src/lastfm.js), [`listenbrainz.js`](../api/src/listenbrainz.js).
 
@@ -24,8 +24,9 @@ POST /v1/popularity/album    {"album": {"title": "…", "artist": {"name": "…"
 | Artist `similar` | `artist.getSimilar` (30) | `GET labs.api.listenbrainz.org/similar-artists/json` |
 | `album` | `album.getInfo` | `POST /1/popularity/release-group`, or `/release` |
 | `tracks` | the artist's chart, else `track.getInfo` | `POST /1/popularity/recording` |
+| `text`, with `lang` | `artist.getInfo` or `album.getInfo` with `lang` | none |
 
-Last.fm texts (biographies, wikis) are never read into the store nor served.
+A request may add `"lang": "fr"` (ISO 639-1). The answer then has a `text` section: Last.fm's artist biography or album wiki in that language, read with `artist.getInfo` or `album.getInfo` and `lang`, kept as Last.fm gives it (`summary`, `content`, `published`, `url`), with `license: "CC-BY-SA"`. These texts are written by Last.fm users under CC BY-SA: show them with Last.fm's name, a link to `url` and the licence. Without `lang`, no text is read nor served. Each language is one more read per artist or album.
 
 ## The answer
 
