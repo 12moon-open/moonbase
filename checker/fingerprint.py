@@ -1,6 +1,6 @@
 """Find two station records that broadcast the same sound.
 
-Usage: python -m checker.fingerprint --data DATA_DIR --state STATE.json --out PROPOSALS.json [--limit N]
+Usage: python -m checker.fingerprint --data DATA_DIR --state STATE.json --out PROPOSALS.json [--limit N] [--budget MINUTES]
 
 Only candidate pairs are compared, never every pair: active stations with the same
 name in different records (in any country). For each pair, one stream of each is
@@ -13,11 +13,16 @@ A pair needs ROUNDS answers taken at different hours of different days:
 - some rounds match: "shared", a shared programme, never merged;
 - no round matches: "different".
 Nothing is kept but the verdicts and their dates: no audio, no fingerprint.
+
+The state and the proposals are written as the run goes, and no new pair is started once
+the time budget is spent: a run that is stopped keeps what it did, and the next run picks
+up the pairs that are still due.
 """
 import argparse
 import gzip
 import itertools
 import json
+import os
 import subprocess
 import threading
 import time
@@ -40,6 +45,7 @@ MIN_OVERLAP_SECONDS = 20
 SAME_SOUND = 0.75
 ROUNDS = 3
 MIN_HOURS_APART = 4
+SAVE_EVERY_SECONDS = 60
 
 
 def fingerprint(audio, ffmpeg="ffmpeg"):
@@ -162,7 +168,10 @@ def due(rounds, now):
         and now.hour // 6 not in hours
 
 
-def run(data, state, limit, workers=8, capturer=capture, fingerprinter=fingerprint, now=None):
+def run(data, state, limit, workers=8, capturer=capture, fingerprinter=fingerprint, now=None,
+        deadline=None, save=None, clock=time.monotonic):
+    """Compare the due pairs, adding each answer to state. No pair is started after deadline
+    (a clock() value). save(state) is called under the lock every SAVE_EVERY_SECONDS."""
     now = now or datetime.now(timezone.utc)
     lock = threading.Lock()
     todo = []
@@ -171,17 +180,42 @@ def run(data, state, limit, workers=8, capturer=capture, fingerprinter=fingerpri
         if due(state.get(key, []), now):
             todo.append((key, (a, b)))
     todo = todo[:limit]
+    last_save = [clock()]
 
     def one(item):
         key, pair = item
+        if deadline is not None and clock() >= deadline:
+            return
         same = compare(pair, capturer, fingerprinter)
-        if same is not None:
-            with lock:
-                state.setdefault(key, []).append({"at": now.isoformat(timespec="minutes"), "same": same})
+        if same is None:
+            return
+        with lock:
+            state.setdefault(key, []).append({"at": now.isoformat(timespec="minutes"), "same": same})
+            if save and clock() - last_save[0] >= SAVE_EVERY_SECONDS:
+                save(state)
+                last_save[0] = clock()
 
     with ThreadPoolExecutor(workers) as pool:
         list(pool.map(one, todo))
+    return verdicts(state)
+
+
+def verdicts(state):
     return {key: verdict(rounds) for key, rounds in state.items()}
+
+
+def write_json(path, value, **dumps):
+    """Write through a temporary file and a rename, so that path never holds a cut JSON."""
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(value, **dumps))
+    os.replace(tmp, path)
+
+
+def save(state, state_path, out_path):
+    write_json(state_path, state, sort_keys=True, indent=0)
+    found = verdicts(state)
+    write_json(out_path, {kind: sorted(k.split("|") for k, v in found.items() if v == kind) for kind in ("same", "shared")},
+               indent=1)
 
 
 def main():
@@ -191,18 +225,20 @@ def main():
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--limit", type=int, default=2000)
     parser.add_argument("--workers", type=int, default=8)
+    parser.add_argument("--budget", type=float, default=150, help="minutes after which no new pair is started")
     args = parser.parse_args()
     probe_module.RESOLVER = "doh"
     state = json.loads(args.state.read_text()) if args.state.exists() else {}
     started = time.monotonic()
-    verdicts = run(args.data, state, args.limit, args.workers)
-    args.state.write_text(json.dumps(state, sort_keys=True, indent=0))
-    same = sorted(k.split("|") for k, v in verdicts.items() if v == "same")
-    args.out.write_text(json.dumps({"same": same, "shared": sorted(k.split("|") for k, v in verdicts.items() if v == "shared")}, indent=1))
+    keep = lambda s: save(s, args.state, args.out)
+    try:
+        found = run(args.data, state, args.limit, args.workers, deadline=started + args.budget * 60, save=keep)
+    finally:
+        keep(state)  # Also on an error or an interruption: what was done is kept.
     counts = defaultdict(int)
-    for v in verdicts.values():
+    for v in found.values():
         counts[v] += 1
-    print(json.dumps({"pairs": len(verdicts), **counts, "seconds": round(time.monotonic() - started)}))
+    print(json.dumps({"pairs": len(found), **counts, "seconds": round(time.monotonic() - started)}))
 
 
 if __name__ == "__main__":

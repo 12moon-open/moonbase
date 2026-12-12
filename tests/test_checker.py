@@ -298,3 +298,64 @@ class Fingerprint(unittest.TestCase):
         self.assertFalse(self.f.compare(pair, audio.get, prints.get))
         audio["https://b.example.org/y"] = b""
         self.assertIsNone(self.f.compare(pair, audio.get, prints.get))
+
+    def stations(self, root, count):
+        import gzip
+        import json
+        folder = root / "v1" / "stations"
+        folder.mkdir(parents=True)
+        with gzip.open(folder / "fr.ndjson.gz", "wt", encoding="utf-8") as handle:
+            for i in range(count):
+                for side in "ab":
+                    handle.write(json.dumps({"id": f"st_{i}{side}", "name": f"Radio {chr(65 + i)}", "status": "active",
+                                             "streams": [{"url": f"https://{side}.example.org/{i}"}]}) + "\n")
+
+    def test_a_spent_budget_keeps_the_pairs_already_done(self):
+        import json
+        from datetime import datetime, timezone
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.stations(root, 5)
+            clock = [0.0]
+            heard = []
+
+            def capturer(url):
+                heard.append(url)
+                clock[0] += 50  # Each capture moves the clock: the budget runs out after two pairs.
+                return b"A"
+
+            state_path, out_path = root / "state.json", root / "out.json"
+            saves = []
+            now = datetime(2026, 11, 9, 2, 30, tzinfo=timezone.utc)
+            self.f.run(root, {}, 2000, workers=1, capturer=capturer, fingerprinter=lambda a: self.sound[:500], now=now,
+                       deadline=150, clock=lambda: clock[0],
+                       save=lambda s: saves.append(dict(s)) or self.f.save(s, state_path, out_path))
+            self.assertEqual(len(heard), 4)  # Two pairs, then no new pair is started.
+            self.assertTrue(saves)  # Saved while running, not only at the end.
+            state = json.loads(state_path.read_text())
+            self.assertEqual(sorted(state), ["st_0a|st_0b", "st_1a|st_1b"])
+            self.assertEqual(json.loads(out_path.read_text()), {"same": [], "shared": []})
+            self.assertFalse(list(root.glob("*.tmp")))
+
+            # A second run in the same slot compares only the pairs that were not done.
+            heard.clear()
+            found = self.f.run(root, state, 2000, workers=1, capturer=lambda url: heard.append(url) or b"A",
+                               fingerprinter=lambda a: self.sound[:500], now=now.replace(minute=50))
+            self.assertEqual(sorted(heard), sorted(f"https://{s}.example.org/{i}" for i in (2, 3, 4) for s in "ab"))
+            self.assertEqual(len(found), 5)
+            self.assertTrue(all(len(rounds) == 1 for rounds in state.values()))
+
+    def test_main_writes_both_files_even_when_the_run_fails(self):
+        import json
+        import sys
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            state_path, out_path = root / "state.json", root / "out.json"
+            argv = ["fingerprint", "--data", str(root), "--state", str(state_path), "--out", str(out_path)]
+            with mock.patch.object(sys, "argv", argv), mock.patch.object(self.f, "run", side_effect=RuntimeError), \
+                    mock.patch.object(p, "RESOLVER", p.RESOLVER):  # main() switches the resolver to DoH.
+                with self.assertRaises(RuntimeError):
+                    self.f.main()
+            self.assertEqual(json.loads(state_path.read_text()), {})
+            self.assertEqual(json.loads(out_path.read_text()), {"same": [], "shared": []})
